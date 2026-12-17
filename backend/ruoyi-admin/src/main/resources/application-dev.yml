@@ -1,0 +1,62 @@
+# 开发环境配置（仅连接本地隔离容器，不触碰 3306 / 8080）
+server:
+  port: 18080
+
+mybatis-plus:
+  sql-log:
+    enabled: false
+    output: console
+
+spring:
+  flyway:
+    url: jdbc:mysql://${CANGXU_DB_HOST:127.0.0.1}:${CANGXU_DB_PORT:13306}/${CANGXU_DB_NAME:cangxu_dev}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true
+    user: ${CANGXU_DB_USER:root}
+    password: ${CANGXU_DB_PASSWORD:cangxu_dev_root}
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    dynamic:
+      primary: master
+      strict: true
+      datasource:
+        master:
+          type: ${spring.datasource.type}
+          driverClassName: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://${CANGXU_DB_HOST:127.0.0.1}:${CANGXU_DB_PORT:13306}/${CANGXU_DB_NAME:cangxu_dev}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true
+          username: ${CANGXU_DB_USER:root}
+          password: ${CANGXU_DB_PASSWORD:cangxu_dev_root}
+      hikari:
+        maxPoolSize: 20
+        minIdle: 5
+        connectionTimeout: 30000
+        validationTimeout: 5000
+        idleTimeout: 600000
+        maxLifetime: 1800000
+        keepaliveTime: 30000
+
+  data:
+    redis:
+      host: ${CANGXU_REDIS_HOST:127.0.0.1}
+      port: ${CANGXU_REDIS_PORT:16379}
+      database: 0
+      password: ${CANGXU_REDIS_PASSWORD:cangxu_redis}
+      timeout: 10s
+      ssl.enabled: false
+
+redisson:
+  keyPrefix: "cangxu:dev:"
+  threads: 4
+  nettyThreads: 8
+  singleServerConfig:
+    clientName: CangXu-Dev
+    connectionMinimumIdleSize: 4
+    connectionPoolSize: 16
+    idleConnectionTimeout: 10000
+    timeout: 3000
+    subscriptionConnectionPoolSize: 20
+
+mail:
+  enabled: false
+
+justauth:
+  address: http://127.0.0.1:18081
+  type: {}

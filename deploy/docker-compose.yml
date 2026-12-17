@@ -1,0 +1,79 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: ${CANGXU_COMPOSE_PREFIX:-cangxu}-mysql-prod
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${CANGXU_DB_PASSWORD}
+      MYSQL_DATABASE: ${CANGXU_DB_NAME:-cangxu_prod}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-lock-wait-timeout=15
+    ports:
+      - "127.0.0.1:${CANGXU_MYSQL_PORT:-33060}:3306"
+    volumes:
+      - cangxu_mysql_prod_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: ${CANGXU_COMPOSE_PREFIX:-cangxu}-redis-prod
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${CANGXU_REDIS_PASSWORD}", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:${CANGXU_REDIS_PORT:-36379}:6379"
+    volumes:
+      - cangxu_redis_prod_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${CANGXU_REDIS_PASSWORD} ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/backend.Dockerfile
+    container_name: ${CANGXU_COMPOSE_PREFIX:-cangxu}-backend-prod
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Shanghai
+      CANGXU_DB_HOST: mysql
+      CANGXU_DB_PORT: 3306
+      CANGXU_DB_NAME: ${CANGXU_DB_NAME:-cangxu_prod}
+      CANGXU_DB_USER: ${CANGXU_DB_USER:-root}
+      CANGXU_DB_PASSWORD: ${CANGXU_DB_PASSWORD}
+      CANGXU_REDIS_HOST: redis
+      CANGXU_REDIS_PORT: 6379
+      CANGXU_REDIS_PASSWORD: ${CANGXU_REDIS_PASSWORD}
+      CANGXU_JWT_SECRET: ${CANGXU_JWT_SECRET}
+      CANGXU_INIT_ADMIN_USERNAME: ${CANGXU_INIT_ADMIN_USERNAME:-admin}
+      CANGXU_INIT_ADMIN_PASSWORD: ${CANGXU_INIT_ADMIN_PASSWORD}
+    ports:
+      - "127.0.0.1:${CANGXU_BACKEND_PORT:-18080}:18080"
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: deploy/frontend.Dockerfile
+    container_name: ${CANGXU_COMPOSE_PREFIX:-cangxu}-frontend-prod
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:${CANGXU_FRONTEND_PORT:-18081}:80"
+
+volumes:
+  cangxu_mysql_prod_data:
+  cangxu_redis_prod_data:

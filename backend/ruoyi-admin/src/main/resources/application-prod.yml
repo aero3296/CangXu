@@ -1,0 +1,65 @@
+# 生产/本地容器交付配置（所有凭据由环境变量注入，不包含真实密钥）
+server:
+  port: ${SERVER_PORT:18080}
+
+mybatis-plus:
+  sql-log:
+    enabled: false
+
+spring:
+  flyway:
+    locations: classpath:db/prod-migration
+    url: jdbc:mysql://${CANGXU_DB_HOST:mysql}:${CANGXU_DB_PORT:3306}/${CANGXU_DB_NAME:cangxu}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true
+    user: ${CANGXU_DB_USER:root}
+    password: ${CANGXU_DB_PASSWORD}
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    dynamic:
+      primary: master
+      strict: true
+      datasource:
+        master:
+          type: ${spring.datasource.type}
+          driverClassName: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://${CANGXU_DB_HOST:mysql}:${CANGXU_DB_PORT:3306}/${CANGXU_DB_NAME:cangxu}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true
+          username: ${CANGXU_DB_USER:root}
+          password: ${CANGXU_DB_PASSWORD}
+      hikari:
+        maxPoolSize: 20
+        minIdle: 5
+        connectionTimeout: 30000
+        validationTimeout: 5000
+        idleTimeout: 600000
+        maxLifetime: 1800000
+        keepaliveTime: 30000
+
+  data:
+    redis:
+      host: ${CANGXU_REDIS_HOST:redis}
+      port: ${CANGXU_REDIS_PORT:6379}
+      database: ${CANGXU_REDIS_DB:0}
+      password: ${CANGXU_REDIS_PASSWORD}
+      timeout: 10s
+      ssl.enabled: false
+
+redisson:
+  keyPrefix: "cangxu:prod:"
+  threads: 4
+  nettyThreads: 8
+  singleServerConfig:
+    clientName: CangXu-Prod
+    connectionMinimumIdleSize: 8
+    connectionPoolSize: 32
+    idleConnectionTimeout: 10000
+    timeout: 3000
+    subscriptionConnectionPoolSize: 50
+
+mail:
+  enabled: false
+
+justauth:
+  address: ${CANGXU_PUBLIC_URL:http://127.0.0.1:18081}
+  type: {}
+
+sa-token:
+  jwt-secret-key: ${CANGXU_JWT_SECRET}

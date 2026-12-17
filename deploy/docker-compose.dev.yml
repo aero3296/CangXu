@@ -1,0 +1,63 @@
+services:
+  cangxu-mysql-dev:
+    image: mysql:8.4.9
+    container_name: cangxu-mysql-dev
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: ${CANGXU_DEV_MYSQL_ROOT_PASSWORD:-cangxu_dev_root}
+      MYSQL_DATABASE: ${CANGXU_DEV_MYSQL_DATABASE:-cangxu_dev}
+    ports:
+      - "127.0.0.1:${CANGXU_DEV_MYSQL_PORT:-13306}:3306"
+    volumes:
+      - cangxu_mysql_dev_data:/var/lib/mysql
+    command:
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_general_ci
+      --lower_case_table_names=1
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${CANGXU_DEV_MYSQL_ROOT_PASSWORD:-cangxu_dev_root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  cangxu-mysql-test:
+    image: mysql:8.4.9
+    container_name: cangxu-mysql-test
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: ${CANGXU_TEST_MYSQL_ROOT_PASSWORD:-cangxu_test_root}
+      MYSQL_DATABASE: ${CANGXU_TEST_MYSQL_DATABASE:-cangxu_test}
+    ports:
+      - "127.0.0.1:${CANGXU_TEST_MYSQL_PORT:-23306}:3306"
+    volumes:
+      - cangxu_mysql_test_data:/var/lib/mysql
+    command:
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_general_ci
+      --lower_case_table_names=1
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${CANGXU_TEST_MYSQL_ROOT_PASSWORD:-cangxu_test_root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  cangxu-redis:
+    image: redis:7.4-alpine
+    container_name: cangxu-redis
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${CANGXU_REDIS_PORT:-16379}:6379"
+    volumes:
+      - cangxu_redis_data:/data
+    command: redis-server --requirepass ${CANGXU_REDIS_PASSWORD:-cangxu_redis} --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${CANGXU_REDIS_PASSWORD:-cangxu_redis}", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  cangxu_mysql_dev_data:
+  cangxu_mysql_test_data:
+  cangxu_redis_data:

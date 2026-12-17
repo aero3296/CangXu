@@ -1,0 +1,54 @@
+# Project isolated toolchain & caches
+.toolchain/
+
+# Java / Maven
+**/target/
+**/.flattened-pom.xml
+*.class
+*.jar
+*.war
+*.ear
+
+# Frontend / Node
+**/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.env*.local
+frontend/**/*.log
+
+# Local deploy & secrets
+deploy/.env
+deploy/.env.*
+!deploy/.env.example
+!deploy/.env.prod.example
+deploy/data/
+deploy/**/data/
+
+# Internal handoff & planning docs (kept on disk, excluded from VCS)
+AGY-交接提示词.md
+AGY-收尾提示词.md
+CangXu-开发方案.md
+docs/AGY-二轮修复.md
+docs/AGY-收尾验收.md
+
+# Logs & OS & IDE
+*.log
+logs/
+**/logs/
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Local agent instructions, upstream IDE presets and workstation reports
+**/.claude/
+**/.codex/
+**/.run/
+**/.gitee/
+backend/AGENTS.md
+docs/AGY-*.md
+docs/p0-verification.md
+docs/p1-foundation.md
+scripts/use-toolchain.ps1

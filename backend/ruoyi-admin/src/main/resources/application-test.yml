@@ -1,0 +1,58 @@
+# 自动化集成测试环境配置（独立测试库 cangxu_test，独立 Redis db 1）
+server:
+  port: 18082
+
+mybatis-plus:
+  sql-log:
+    enabled: false
+
+spring:
+  flyway:
+    url: jdbc:mysql://${CANGXU_TEST_DB_HOST:127.0.0.1}:${CANGXU_TEST_DB_PORT:23306}/${CANGXU_TEST_DB_NAME:cangxu_test}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true
+    user: ${CANGXU_TEST_DB_USER:root}
+    password: ${CANGXU_TEST_DB_PASSWORD:cangxu_test_root}
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    dynamic:
+      primary: master
+      strict: true
+      datasource:
+        master:
+          type: ${spring.datasource.type}
+          driverClassName: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://${CANGXU_TEST_DB_HOST:127.0.0.1}:${CANGXU_TEST_DB_PORT:23306}/${CANGXU_TEST_DB_NAME:cangxu_test}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true
+          username: ${CANGXU_TEST_DB_USER:root}
+          password: ${CANGXU_TEST_DB_PASSWORD:cangxu_test_root}
+      hikari:
+        maxPoolSize: 32
+        minIdle: 5
+        connectionTimeout: 30000
+        validationTimeout: 5000
+
+  data:
+    redis:
+      host: ${CANGXU_REDIS_HOST:127.0.0.1}
+      port: ${CANGXU_REDIS_PORT:16379}
+      database: 1
+      password: ${CANGXU_REDIS_PASSWORD:cangxu_redis}
+      timeout: 10s
+      ssl.enabled: false
+
+redisson:
+  keyPrefix: "cangxu:test:"
+  threads: 4
+  nettyThreads: 8
+  singleServerConfig:
+    clientName: CangXu-Test
+    connectionMinimumIdleSize: 4
+    connectionPoolSize: 16
+    idleConnectionTimeout: 10000
+    timeout: 3000
+    subscriptionConnectionPoolSize: 20
+
+mail:
+  enabled: false
+
+justauth:
+  address: http://127.0.0.1:18081
+  type: {}
